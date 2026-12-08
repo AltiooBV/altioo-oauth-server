@@ -21,8 +21,8 @@ final class ProtectedResourceTest extends TestCase
 
 	public function testOneRequiredProfileIsEnough(): void
 	{
-		$oResource = $this->Resource(['Administrator', 'MCP Services User']);
-		$this->assertTrue($oResource->AcceptsProfiles(['Portal user', 'MCP Services User']));
+		$oResource = $this->Resource(['Administrator', 'Altioo MCP Services User']);
+		$this->assertTrue($oResource->AcceptsProfiles(['Portal user', 'Altioo MCP Services User']));
 		$this->assertFalse($oResource->AcceptsProfiles(['Portal user']));
 	}
 

@@ -605,13 +605,15 @@ if [ "$sNoMcpLogin" != '-' ]; then
 
 	# The two accounts below are not administrators, and authent-token lets only the profiles it
 	# lists own a personal token (Administrator, by default): an instance with altioo-mcp tells its
-	# administrator to add MCP Services User there. They are let in the way that is done, through
+	# administrator to add Altioo MCP Services User there ("MCP Services User" before altioo-mcp
+	# 2.2.0, which the weekly job's pinned release may still be; a name with no profile behind it
+	# lets no one in, so both are listed). They are let in the way that is done, through
 	# the configuration file for the length of these calls, and the file is put back before
 	# anything is checked, as it is for the rate limit above. Configuration Manager is added so
 	# that the account the MCP resource refuses is refused for its own reason and not for this.
 	cp -p "$CONF" "$CONF.mcp-orig"
 	php -r '$s = file_get_contents($argv[1]); $s = preg_replace("/\?>\s*\z/", "", $s);
-		file_put_contents($argv[1], $s."\n\$MyModuleSettings[\"authent-token\"][\"personal_tokens_allowed_profiles\"] = [\"Administrator\", \"MCP Services User\", \"Configuration Manager\"];\n?>\n");' "$CONF"
+		file_put_contents($argv[1], $s."\n\$MyModuleSettings[\"authent-token\"][\"personal_tokens_allowed_profiles\"] = [\"Administrator\", \"Altioo MCP Services User\", \"MCP Services User\", \"Configuration Manager\"];\n?>\n");' "$CONF"
 
 	# An account holding neither profile the resource requires.
 	NOMCP_JAR=$(mktemp)

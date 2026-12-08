@@ -179,7 +179,7 @@ final class Config
 				// wants them offers them as limits, with labels of their own.
 				'offered_scopes' => ['MCP-read', 'MCP-write', 'MCP-delete', 'MCP', 'MCP-advisory'],
 				'default_scopes' => ['MCP-read'],
-				'required_profiles' => self::StringList(MetaModel::GetModuleSetting('altioo-mcp', 'mcp_allowed_profiles', ['Administrator', 'MCP Services User'])),
+				'required_profiles' => self::StringList(MetaModel::GetModuleSetting('altioo-mcp', 'mcp_allowed_profiles', ['Administrator', 'Altioo MCP Services User'])),
 				'grades' => [
 					['label' => 'UI:AltiooOAuthServer:Grade:Read', 'scopes' => ['MCP-read']],
 					['label' => 'UI:AltiooOAuthServer:Grade:Write', 'scopes' => ['MCP-write']],

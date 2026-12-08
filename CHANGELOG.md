@@ -12,6 +12,13 @@ script over a fixed loopback port calling REST/JSON, through consent, refresh, t
 reuse, a refused account, near-miss callbacks and the three ways to end a connection
 (`doc/manual-test-hand-configured-client.md`). Postman has not been tried.
 
+### Changed
+
+- altioo-mcp's profile is now named **Altioo MCP Services User** (altioo-mcp 2.2.0 renames
+  "MCP Services User"). Only the fallback changes: the MCP resource's `required_profiles` is
+  still read from altioo-mcp's `mcp_allowed_profiles`, which altioo-mcp's own upgrade rewrites,
+  and the old name is used only where that setting is missing.
+
 ## [0.1.0] - 2026-11-04
 
 The first release. Installed from a CI-built archive on itop.altioo.com (iTop 3.2.3-2, PHP 8.4.27)
