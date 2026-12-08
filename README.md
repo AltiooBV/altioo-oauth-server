@@ -329,7 +329,7 @@ In the configuration file, under `$MyModuleSettings['altioo-oauth-server']`.
 		'default_scopes' => ['MCP-read'],     // pre-ticked on the consent page
 		'offered_scopes' => [],               // empty: the whole family; otherwise only these
 		'forced_scopes' => ['MCP-advisory'],  // always added, whatever the person ticks
-		'required_profiles' => ['Administrator', 'MCP Services User'], // refused before consent without one
+		'required_profiles' => ['Administrator', 'Altioo MCP Services User'], // refused before consent without one
 		'grades' => [                         // radio buttons instead of a checkbox per scope
 			['label' => 'UI:AltiooOAuthServer:Grade:Read', 'scopes' => ['MCP-read']],
 			['label' => 'UI:AltiooOAuthServer:Grade:Write', 'scopes' => ['MCP-write']],

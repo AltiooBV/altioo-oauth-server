@@ -56,7 +56,7 @@
   <user_rights>
     <profiles>
       <profile id="2100" _delta="define">
-        <name>MCP Services User</name>
+        <name>Altioo MCP Services User</name>
         <description>Only users having this profile are allowed to use the MCP services.</description>
         <groups/>
       </profile>

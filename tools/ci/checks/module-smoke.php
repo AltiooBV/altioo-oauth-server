@@ -60,6 +60,11 @@ check('the REST/JSON resource is webservices/rest.php', isset($aResources['rest'
 // On an instance with neither, its absence is right; on a CI instance it must not be silent.
 $bMcpScopes = in_array('MCP-read', array_keys((array) MetaModel::GetAttributeDef('PersonalToken', 'scope')->GetPossibleValues()), true);
 check('the MCP resource is served exactly when the MCP scopes are registered', isset($aResources['mcp']) === $bMcpScopes);
+// The profile altioo-mcp gates on: "Altioo MCP Services User" from 2.2.0 and in the stand-in,
+// "MCP Services User" before. The weekly job installs the pinned release
+// (tools/ci/altioo-mcp-release.env); drop the old name once that pin is 2.2.0 or later.
+$sGateProfile = MetaModel::GetObjectByColumn('URP_Profiles', 'name', 'Altioo MCP Services User', false) !== null
+	? 'Altioo MCP Services User' : 'MCP Services User';
 if (isset($aResources['mcp'])) {
 	$oMcp = $aResources['mcp'];
 	check('the MCP resource is the altioo-mcp endpoint', str_ends_with($oMcp->sUrl, '/env-'.utils::GetCurrentEnvironment().'/altioo-mcp/index.php'));
@@ -70,8 +75,8 @@ if (isset($aResources['mcp'])) {
 		array_column($oMcp->ForAccount(false)->aGrades, 'scopes') === [['MCP-read'], ['MCP']]
 		&& array_column($oMcp->ForAccount(false)->aLimits, 'scopes') === [['MCP-advisory']]);
 	check('it reads a token from the Bearer header', $oMcp->aBearerMethods === ['header']);
-	check('it requires Administrator or MCP Services User', $oMcp->aRequiredProfiles === ['Administrator', 'MCP Services User']);
-	check('the MCP Services User profile exists', MetaModel::GetObjectByColumn('URP_Profiles', 'name', 'MCP Services User', false) !== null);
+	check("it requires Administrator or $sGateProfile", $oMcp->aRequiredProfiles === ['Administrator', $sGateProfile]);
+	check("the $sGateProfile profile exists", MetaModel::GetObjectByColumn('URP_Profiles', 'name', $sGateProfile, false) !== null);
 }
 
 $aProcesses = InterfaceDiscovery::GetInstance()->FindItopClasses(iProcess::class);
@@ -260,7 +265,7 @@ $oNoRest->DBInsert();
 check('the account without REST Services User is refused by the REST/JSON resource', !Altioo\iTop\Extension\OAuthServer\Config::Resources()['rest']->AllowsUser($oNoRest));
 
 // Two accounts for the MCP resource's checks over HTTP, when it is there: one it refuses for want
-// of a profile (a console account holding neither Administrator nor MCP Services User), and one
+// of a profile (a console account holding neither Administrator nor the gate profile), and one
 // with the portal and no console, holding the gate profile, which it offers portal grades.
 $fnAccount = static function (string $sPrefix, array $aProfileNames, bool $bWithContact = false): array {
 	$sLogin = $sPrefix.bin2hex(random_bytes(4));
@@ -294,7 +299,7 @@ if (isset($aResources['mcp'])) {
 	[$sNoMcpLogin, $sNoMcpPassword, $oNoMcp] = $fnAccount('smoke-nomcp-', ['Configuration Manager']);
 	check('a console account without a profile the MCP resource requires is refused by it', !$aResources['mcp']->AllowsUser($oNoMcp)
 		&& Altioo\iTop\Extension\OAuthServer\Service\Accounts::HasConsole($oNoMcp));
-	[$sPortalLogin, $sPortalPassword, $oPortalOnly] = $fnAccount('smoke-portal-', ['Portal user', 'MCP Services User'], true);
+	[$sPortalLogin, $sPortalPassword, $oPortalOnly] = $fnAccount('smoke-portal-', ['Portal user', $sGateProfile], true);
 	check('an account with the portal and the gate profile has no console', !Altioo\iTop\Extension\OAuthServer\Service\Accounts::HasConsole($oPortalOnly));
 	check('and the MCP resource accepts it', $aResources['mcp']->AllowsUser($oPortalOnly));
 }
